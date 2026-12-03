@@ -69,7 +69,8 @@ Reuse a working owner session before falling back to the service token; never ov
    - search root-domain aliases and exact account identity together; a title or domain match alone does not prove a duplicate
    - the passkey-bearing item is always the survivor; CLI JSON can omit passkeys and JSON rewrites can destroy them, so leave it intact if `op` cannot edit it safely
    - serialize edits, refresh versions after conflicts, verify the survivor before archiving each source ID, then read back the archive
-   - archive duplicates with `op item delete --archive`; delete permanently only when asked
+   - when a lookup turns up redundant same-account records, merge them into the survivor keeping every field, URL, note, tag and old value; never make cleanup a prerequisite for an urgent login
+   - archive duplicates with `op item delete --archive`; delete permanently only when asked; confirm with the archive-inclusive item list and its explicit ARCHIVED state, because an exact-ID get still resolves an archived item
    - EU Login: `Europa` (`hviv75wxg4de75ozvmet3xsr4u`) is the `sami@samihalawa.com` account; `Europa — OLD ACCOUNT` (`yunizvxupv7klysrnk4uxgxnuq`) belongs to `haoyunzhu888@gmail.com` and stays separate
 5. Test credentials against low-risk identity endpoints; never use a destructive action as a test.
 6. Create or update passkey-free items with field assignments, quoting values literally:
@@ -87,7 +88,9 @@ Reuse a working owner session before falling back to the service token; never ov
 - Never open the generic phone/tablet, USB key, Bluetooth or QR passkey chooser; if one appears, cancel it once and use password plus second factor.
 - Never stop to hand Sami a sign-in step an agent can do. Stop retrying as soon as the target is authenticated; do not loop on the same error, resend codes repeatedly or burn backup codes.
 - Do not reset passwords, enroll devices or change provider settings just to get in.
-- Report separately: credential found, password accepted, second factor accepted, target reached. A second-factor prompt after a password means the password worked.
+- Report separately: credential found, password accepted, second factor accepted, target reached. A second-factor prompt after a password means the password worked. Read the native passkey control before calling a passkey absent or unusable.
+- A Codex 1Password connector, a service token or an extension in a different browser does not make 1Password available in the in-app Browser.
+- Autofill: keep each account on one Login item with the provider URL and native username/password fields. For multi-field forms, add the missing fields to that item through the extension's own capture flow, then confirm from a fresh form that the suggestion reaches the signed-in provider.
 
 ## Provider credential fallback
 
@@ -111,7 +114,7 @@ On Sami's Mac the Chrome extension AutoFirma FNMT for Procurement handles RTVE a
 - Avoid broad item JSON in logs; prefer titles, IDs, categories and field labels.
 - Do not dump process environments or full command lines around credential tools; argv can carry secrets. When process proof is needed, read only PID, executable name and working directory.
 - Keep distinct human and service identities separate even when they share a domain.
-- A vault entry or note is not proof that a login, autofill, signature or submission worked; verify the real result.
+- A vault entry or note is not proof that a login, autofill, signature or submission worked; verify the real result. Never create a Secure Note in place of doing the task; reusable instructions belong in the owning skill or agent.
 
 ## Final report
 
