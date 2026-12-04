@@ -5,7 +5,7 @@ description: Use 1Password CLI fast and non-interactively through OP_SERVICE_ACC
 
 # 1Password CLI Vault Operator
 
-Use this skill for any 1Password work from the terminal: no browser, biometric or repeated sign-in prompts. All vault operations (search, read, create, edit, deduplicate, archive) go through `op`. Never use Computer Use or native desktop controls for 1Password.
+Use this skill for any 1Password work from the terminal: no browser, biometric or repeated sign-in prompts. Prefer `op` for vault operations. Use a supported exact-account native route when the CLI or Connect cannot perform the authorized action.
 
 ## Environment
 
@@ -15,7 +15,7 @@ The skill's private `.env` sits beside this file:
 /Users/samihalawa/.agents/skills/1password-cli-vault-operator-skill/.env
 ```
 
-It holds only `OP_SERVICE_ACCOUNT_TOKEN` and `OP_VAULT`. Keep it mode `600`, untracked, never printed or committed, and never add other secrets to it; those live in 1Password. Recreate it after a reinstall. Do not create an `.env.example`.
+It holds only `OP_SERVICE_ACCOUNT_TOKEN` and `OP_VAULT`. Keep it mode `600`, untracked, never printed or committed, and never add other secrets to it; those live in 1Password. Preserve its exact bytes and mode through reinstall using the skill lifecycle's private-sidecar procedure. Do not create an `.env.example`.
 
 ```bash
 set -a
@@ -40,7 +40,7 @@ The real 1Password CLI is used only for the Personal vault, `--archive`, signin/
 
 Raw REST: `GET /v1/vaults`, `GET/POST /v1/vaults/{id}/items` (`?filter=title eq "x"`), `GET/PUT/PATCH/DELETE /v1/vaults/{id}/items/{itemId}`; OTP fields carry a computed `totp`. Connect token and base64 credentials: Master item `p276xgipowaav67uyeoyw5tkk4`. To rebuild, PATCH the Coolify service env `OP_SESSION` with that base64 and restart.
 
-Save every new or changed credential immediately with `op item create/edit`.
+Save every new or changed credential immediately with `op item create/edit` when the current request covers that change. Require the owner request to cover the exact item and action before removing a credential field, revoking or rotating a token, replacing a password, or merging, archiving or deleting a record. A login, lookup, cleanup recommendation or diagnostic does not authorize an item change.
 
 ## Owner account (all vaults)
 
@@ -69,7 +69,7 @@ Reuse a working owner session before falling back to the service token; never ov
    - search root-domain aliases and exact account identity together; a title or domain match alone does not prove a duplicate
    - the passkey-bearing item is always the survivor; CLI JSON can omit passkeys and JSON rewrites can destroy them, so leave it intact if `op` cannot edit it safely
    - serialize edits, refresh versions after conflicts, verify the survivor before archiving each source ID, then read back the archive
-   - when a lookup turns up redundant same-account records, merge them into the survivor keeping every field, URL, note, tag and old value; never make cleanup a prerequisite for an urgent login
+   - in an authorized consolidation, merge verified same-account duplicates into the survivor keeping every field, URL, note, tag and old value; keep sign-in moving independently
    - archive duplicates with `op item delete --archive`; delete permanently only when asked; confirm with the archive-inclusive item list and its explicit ARCHIVED state, because an exact-ID get still resolves an archived item
    - EU Login: `Europa` (`hviv75wxg4de75ozvmet3xsr4u`) is the `sami@samihalawa.com` account; `Europa — OLD ACCOUNT` (`yunizvxupv7klysrnk4uxgxnuq`) belongs to `haoyunzhu888@gmail.com` and stays separate
 5. Test credentials against low-risk identity endpoints; never use a destructive action as a test.
@@ -110,7 +110,7 @@ On Sami's Mac the Chrome extension AutoFirma FNMT for Procurement handles RTVE a
 
 ## Safety
 
-- Never print full secrets in a response; identify them by short prefix/suffix.
+- In routine reports identify the item by title or ID. For an explicitly requested exact-value read or authorized private destination, use the authorized credential workflow and preserve the complete value.
 - Avoid broad item JSON in logs; prefer titles, IDs, categories and field labels.
 - Do not dump process environments or full command lines around credential tools; argv can carry secrets. When process proof is needed, read only PID, executable name and working directory.
 - Keep distinct human and service identities separate even when they share a domain.
@@ -120,6 +120,6 @@ On Sami's Mac the Chrome extension AutoFirma FNMT for Procurement handles RTVE a
 
 - auth status and vault used
 - items found, changed, archived and left alone
-- credential test status (prefixes only)
+- credential test status by item ID
 - canonical item title and ID
 - exact blockers, if any
